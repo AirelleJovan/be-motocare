@@ -1,0 +1,118 @@
+const Validator = require("fastest-validator");
+const v = new Validator();
+const { Service } = require('../models');
+const { response } = require('../helper/response.formatter');
+
+module.exports = {
+    // tambah layanan servis baru
+    createService: async (req, res) => {
+        try {
+            const { name, description } = req.body;
+
+            const schema = {
+                name: { type: "string", min: 3 },
+                description: { type: "string", optional: true }
+            }
+
+            const data = {
+                name,
+                description
+            }
+
+            const validate = v.validate(data, schema);
+            if (validate.length > 0) {
+                return res.status(400).json(response(400, "validasi gagal", validate));
+            }
+
+            const service = await Service.create({
+                name: data.name,
+                description: data.description
+            });
+
+            return res.status(201).json(response(201, "Created", service));
+        } catch (error) {
+            return res.status(500).json(response(500, "Server Error", error.message));
+        }
+    },
+
+    // ambil daftar layanan
+    getServices: async (req, res) => {
+        try {
+            const services = await Service.findAll({ order: [['name', 'ASC']] });
+            return res.status(200).json(response(200, "success", services));
+        } catch (error) {
+            return res.status(500).json(response(500, "Server Error", error.message));
+        }
+    },
+
+    // detail satu layanan berdasarkan id
+    getServiceById: async (req, res) => {
+        try {
+            const { id } = req.params;
+            const service = await Service.findByPk(id);
+
+            if (!service) {
+                return res.status(404).json(response(404, "data not found"));
+            }
+
+            return res.status(200).json(response(200, "success", service));
+        } catch (error) {
+            return res.status(500).json(response(500, "Server Error", error.message));
+        }
+    },
+
+    // update layanan servis
+    updateService: async (req, res) => {
+        try {
+            const { id } = req.params;
+            const { name, description } = req.body;
+
+            const service = await Service.findByPk(id);
+            if (!service) {
+                return res.status(404).json(response(404, "data not found"));
+            }
+
+            const schema = {
+                name: { type: "string", min: 3, optional: true },
+                description: { type: "string", optional: true }
+            }
+
+            const data = {
+                name,
+                description
+            }
+
+            const validate = v.validate(data, schema);
+            if (validate.length > 0) {
+                return res.status(400).json(response(400, "validasi gagal", validate));
+            }
+
+            await service.update({
+                name: data.name !== undefined ? data.name : service.name,
+                description: data.description !== undefined ? data.description : service.description
+            });
+
+            return res.status(200).json(response(200, "success", service));
+        } catch (error) {
+            return res.status(500).json(response(500, "Server Error", error.message));
+        }
+    },
+
+    // hapus layanan
+    deleteService: async (req, res) => {
+        try {
+            const { id } = req.params;
+
+            const service = await Service.findByPk(id);
+            if (!service) {
+                return res.status(404).json(response(404, "data not found"));
+            }
+
+            await service.destroy();
+
+            return res.status(200).json(response(200, "deleted"));
+        } catch (error) {
+            return res.status(500).json(response(500, "Server Error", error.message));
+        }
+    }
+}
