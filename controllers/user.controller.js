@@ -1,29 +1,31 @@
-const Validator = require("fastest-validator");
-const v = new Validator();
-const { User } = require('../models');
-const passwordHash = require('password-hash');
-const { response } = require('../helper/response.formatter');
-const { Op } = require('sequelize');
+const Validator = require("fastest-validator")
+const v = new Validator()
+const { User } = require('../models')
+const passwordHash = require('password-hash')
+const { response } = require('../helper/response.formatter')
+const { Op } = require('sequelize')
 
 module.exports = {
     // ambil daftar pengguna dengan pagination dan filter
     getUsers: async (req, res) => {
         try {
-            const page = Number(req.query.page) || 1;
-            const limit = Number(req.query.limit) || 10;
-            const offset = (page - 1) * limit;
+            //page:ambil data di halaman ke berapa,limit : munculin data berapa
+            const page = Number(req.query.page) || 1
+            const limit = Number(req.query.limit) || 10
+            //offset: menentukan data yang dimunculkan mulai dari berapa
+            const offset = (page - 1) * limit
 
-            const filter = {};
+            const filter = {}
 
             if (req.query.role) {
-                filter.role = req.query.role;
+                filter.role = req.query.role
             }
 
             if (req.query.search) {
                 filter[Op.or] = [
                     { name: { [Op.like]: `%${req.query.search}%` } },
                     { email: { [Op.like]: `%${req.query.search}%` } }
-                ];
+                ]
             }
 
             const { count, rows } = await User.findAndCountAll({
@@ -32,7 +34,7 @@ module.exports = {
                 order: [['id', 'DESC']],
                 limit,
                 offset
-            });
+            })
 
             const formatPagination = {
                 total: count,
@@ -41,151 +43,182 @@ module.exports = {
                 users: rows
             }
 
-            return res.status(200).json(response(200, "success", formatPagination));
+            return res.status(200).json(response(200, "success", formatPagination))
         } catch (error) {
-            return res.status(500).json(response(500, "Server Error", error.message));
+            return res.status(500).json(response(500, "Server Error", error.message))
         }
     },
 
     // detail satu user berdasarkan id
     getUserById: async (req, res) => {
         try {
-            const { id } = req.params;
+            // req.params: ambil path dinamis
+            const { id } = req.params
             const user = await User.findByPk(id, {
                 attributes: { exclude: ['password'] }
-            });
+            })
 
+            // Jika data yang dicari tidak ada di database
             if (!user) {
-                return res.status(404).json(response(404, "data not found"));
+                return res.status(404).json(response(404, "data not found"))
             }
 
-            return res.status(200).json(response(200, "success", user));
+            return res.status(200).json(response(200, "success", user))
         } catch (error) {
-            return res.status(500).json(response(500, "Server Error", error.message));
+            return res.status(500).json(response(500, "Server Error", error.message))
         }
     },
 
     // tambah user baru
     createUser: async (req, res) => {
         try {
-            const { name, email, password, role } = req.body;
+            // ambil inputan (payload) : req.body
+            const { name, email, password, role, phone_number, address } = req.body
 
+            // Validasi
             const schema = {
                 name: { type: "string", min: 3 },
                 email: { type: "string" },
                 password: { type: "string", min: 6 },
-                role: { type: "string", enum: ['customer', 'admin', 'mechanic'] }
+                role: { type: "string", enum: ['customer', 'admin', 'mechanic'] },
+                phone_number: { type: "string", optional: true },
+                address: { type: "string", optional: true }
             }
 
+            // Menyiapkan data yang akan divalidasi
             const data = {
                 name,
                 email,
                 password,
-                role
+                role,
+                phone_number,
+                address
             }
 
-            const validate = v.validate(data, schema);
+            // cek validasi
+            const validate = v.validate(data, schema)
             if (validate.length > 0) {
-                return res.status(400).json(response(400, "validasi gagal", validate));
+                return res.status(400).json(response(400, "validasi gagal", validate))
             }
 
-            const existing = await User.findOne({ where: { email: email } });
+            //cek apakah email tsb ada di table user
+            const existing = await User.findOne({ where: { email: email } })
             if (existing) {
-                return res.status(400).json(response(400, "Validate Error", "Email already registered. Try another one!"));
+                return res.status(400).json(response(400, "Validate Error", "Email already registered. Try another one!"))
             }
 
-            const hashedPassword = passwordHash.generate(password);
+            const hashedPassword = passwordHash.generate(password)
 
+            // Proses menyimpan data melalui ORM sequelize
             const user = await User.create({
                 name: data.name,
                 email: data.email,
                 password: hashedPassword,
-                role: data.role
-            });
+                role: data.role,
+                phone_number: data.phone_number,
+                address: data.address
+            })
 
-            const userJson = user.toJSON();
-            delete userJson.password;
+            const userJson = user.toJSON()
+            delete userJson.password
 
-            return res.status(201).json(response(201, "Created", userJson));
+            return res.status(201).json(response(201, "Created", userJson))
         } catch (error) {
-            return res.status(500).json(response(500, "Server Error", error.message));
+            return res.status(500).json(response(500, "Server Error", error.message))
         }
     },
 
     // update data user
     updateUser: async (req, res) => {
         try {
-            const { id } = req.params;
-            const { name, email, password, role } = req.body;
+            // req.params: ambil path dinamis
+            const { id } = req.params
+            // ambil inputan (payload) : req.body
+            const { name, email, password, role, phone_number, address } = req.body
 
-            const user = await User.findByPk(id);
+            // findByPk: mencari berdasarkan primary key (id)
+            const user = await User.findByPk(id)
+            // Jika data yang dicari tidak ada di database
             if (!user) {
-                return res.status(404).json(response(404, "data not found"));
+                return res.status(404).json(response(404, "data not found"))
             }
 
+            // Validasi
             const schema = {
                 name: { type: "string", min: 3, optional: true },
                 email: { type: "string", optional: true },
                 password: { type: "string", min: 6, optional: true },
-                role: { type: "string", enum: ['customer', 'admin', 'mechanic'], optional: true }
+                role: { type: "string", enum: ['customer', 'admin', 'mechanic'], optional: true },
+                phone_number: { type: "string", optional: true },
+                address: { type: "string", optional: true }
             }
 
+            // Menyiapkan data yang akan divalidasi
             const data = {
                 name,
                 email,
                 password,
-                role
+                role,
+                phone_number,
+                address
             }
 
-            const validate = v.validate(data, schema);
+            // cek validasi
+            const validate = v.validate(data, schema)
             if (validate.length > 0) {
-                return res.status(400).json(response(400, "validasi gagal", validate));
+                return res.status(400).json(response(400, "validasi gagal", validate))
             }
 
             if (email && email !== user.email) {
-                const existing = await User.findOne({ where: { email: email } });
+            //cek apakah email tsb ada di table user
+                const existing = await User.findOne({ where: { email: email } })
                 if (existing) {
-                    return res.status(400).json(response(400, "Validate Error", "Email already registered by another account."));
+                    return res.status(400).json(response(400, "Validate Error", "Email already registered by another account."))
                 }
-                user.email = email;
+                user.email = email
             }
 
-            if (name) user.name = name;
-            if (role) user.role = role;
+            if (name) user.name = name
+            if (role) user.role = role
+            if (phone_number !== undefined) user.phone_number = phone_number
+            if (address !== undefined) user.address = address
             if (password) {
-                user.password = passwordHash.generate(password);
+                user.password = passwordHash.generate(password)
             }
 
-            await user.save();
+            await user.save()
 
-            const userJson = user.toJSON();
-            delete userJson.password;
+            const userJson = user.toJSON()
+            delete userJson.password
 
-            return res.status(200).json(response(200, "success", userJson));
+            return res.status(200).json(response(200, "success", userJson))
         } catch (error) {
-            return res.status(500).json(response(500, "Server Error", error.message));
+            return res.status(500).json(response(500, "Server Error", error.message))
         }
     },
 
     // hapus user
     deleteUser: async (req, res) => {
         try {
-            const { id } = req.params;
+            // req.params: ambil path dinamis
+            const { id } = req.params
 
             if (Number(id) === req.user.id) {
-                return res.status(400).json(response(400, "Validate Error", "You cannot delete your own account."));
+                return res.status(400).json(response(400, "Validate Error", "You cannot delete your own account."))
             }
 
-            const user = await User.findByPk(id);
+            // findByPk: mencari berdasarkan primary key (id)
+            const user = await User.findByPk(id)
+            // Jika data yang dicari tidak ada di database
             if (!user) {
-                return res.status(404).json(response(404, "data not found"));
+                return res.status(404).json(response(404, "data not found"))
             }
 
-            await user.destroy();
+            await user.destroy()
 
-            return res.status(200).json(response(200, "deleted"));
+            return res.status(200).json(response(200, "deleted"))
         } catch (error) {
-            return res.status(500).json(response(500, "Server Error", error.message));
+            return res.status(500).json(response(500, "Server Error", error.message))
         }
     }
 }

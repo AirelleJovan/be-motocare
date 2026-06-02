@@ -1,11 +1,11 @@
-'use strict';
-const { Model } = require('sequelize');
+'use strict'
+const { Model } = require('sequelize')
 
 module.exports = (sequelize, DataTypes) => {
   class User extends Model {
     static associate(models) {
-      User.hasMany(models.Motorcycle, { foreignKey: 'user_id', as: 'motorcycles' });
-      User.hasMany(models.Booking, { foreignKey: 'user_id', as: 'bookings' });
+      User.hasMany(models.Motorcycle, { foreignKey: 'user_id', as: 'motorcycles' })
+      User.hasMany(models.Booking, { foreignKey: 'user_id', as: 'bookings' })
     }
   }
 
@@ -32,13 +32,21 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.STRING,
       allowNull: false,
       defaultValue: 'customer'
+    },
+    phone_number: {
+      type: DataTypes.STRING,
+      allowNull: true
+    },
+    address: {
+      type: DataTypes.TEXT,
+      allowNull: true
     }
   }, {
     sequelize,
     modelName: 'User',
     tableName: 'users',
     underscored: true
-  });
+  })
 
-  return User;
-};
+  return User
+}

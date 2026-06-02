@@ -14,8 +14,8 @@ const storage = multer.diskStorage({
     filename: function (req, file, cb) {
         // Generate a unique filename to avoid naming conflicts
         const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9)
-        const ext = path.extname(file.originalname);
-        const name = file.fieldname + '-' + uniqueSuffix + ext;
+        const ext = path.extname(file.originalname)
+        const name = file.fieldname + '-' + uniqueSuffix + ext
         cb(null, name)
     },
 })

@@ -1,20 +1,20 @@
-'use strict';
-const { Model } = require('sequelize');
+'use strict'
+const { Model } = require('sequelize')
 
 module.exports = (sequelize, DataTypes) => {
   class Booking extends Model {
     static associate(models) {
-      Booking.belongsTo(models.User, { foreignKey: 'user_id', as: 'user' });
-      Booking.belongsTo(models.Motorcycle, { foreignKey: 'motorcycle_id', as: 'motorcycle' });
-      Booking.belongsTo(models.Schedule, { foreignKey: 'schedule_id', as: 'schedule' });
+      Booking.belongsTo(models.User, { foreignKey: 'user_id', as: 'user' })
+      Booking.belongsTo(models.Motorcycle, { foreignKey: 'motorcycle_id', as: 'motorcycle' })
+      Booking.belongsTo(models.Schedule, { foreignKey: 'schedule_id', as: 'schedule' })
       Booking.belongsToMany(models.Service, {
         through: models.BookingService,
         foreignKey: 'booking_id',
         otherKey: 'service_id',
         as: 'services'
-      });
-      Booking.hasMany(models.BookingService, { foreignKey: 'booking_id', as: 'bookingServices' });
-      Booking.hasOne(models.ServiceRecord, { foreignKey: 'booking_id', as: 'serviceRecord' });
+      })
+      Booking.hasMany(models.BookingService, { foreignKey: 'booking_id', as: 'bookingServices' })
+      Booking.hasOne(models.ServiceRecord, { foreignKey: 'booking_id', as: 'serviceRecord' })
     }
   }
 
@@ -53,7 +53,7 @@ module.exports = (sequelize, DataTypes) => {
     modelName: 'Booking',
     tableName: 'bookings',
     underscored: true
-  });
+  })
 
-  return Booking;
-};
+  return Booking
+}

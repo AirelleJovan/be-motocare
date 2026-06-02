@@ -1,5 +1,5 @@
-'use strict';
-const { Model } = require('sequelize');
+'use strict'
+const { Model } = require('sequelize')
 
 module.exports = (sequelize, DataTypes) => {
   class Service extends Model {
@@ -9,8 +9,8 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: 'service_id',
         otherKey: 'booking_id',
         as: 'bookings'
-      });
-      Service.hasMany(models.BookingService, { foreignKey: 'service_id' });
+      })
+      Service.hasMany(models.BookingService, { foreignKey: 'service_id' })
     }
   }
 
@@ -33,7 +33,7 @@ module.exports = (sequelize, DataTypes) => {
     modelName: 'Service',
     tableName: 'services',
     underscored: true
-  });
+  })
 
-  return Service;
-};
+  return Service
+}

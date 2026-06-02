@@ -1,10 +1,10 @@
-'use strict';
-const { Model } = require('sequelize');
+'use strict'
+const { Model } = require('sequelize')
 
 module.exports = (sequelize, DataTypes) => {
   class Schedule extends Model {
     static associate(models) {
-      Schedule.hasMany(models.Booking, { foreignKey: 'schedule_id', as: 'bookings' });
+      Schedule.hasMany(models.Booking, { foreignKey: 'schedule_id', as: 'bookings' })
     }
   }
 
@@ -37,7 +37,7 @@ module.exports = (sequelize, DataTypes) => {
     modelName: 'Schedule',
     tableName: 'schedules',
     underscored: true
-  });
+  })
 
-  return Schedule;
-};
+  return Schedule
+}
