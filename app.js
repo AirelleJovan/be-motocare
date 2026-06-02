@@ -2,7 +2,6 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const methodOverride = require('method-override');
-const swaggerUi = require('swagger-ui-express');
 require('dotenv').config();
 
 const app = express();
@@ -16,8 +15,6 @@ const serviceRoutes = require('./routes/service.routes');
 const scheduleRoutes = require('./routes/schedule.routes');
 const bookingRoutes = require('./routes/booking.routes');
 const userRoutes = require('./routes/user.routes');
-
-const swaggerDocument = require('./config/swagger.json');
 
 // cek koneksi model - migration - proyek sequelize
 db.sequelize.authenticate()
@@ -33,9 +30,6 @@ app.use(methodOverride('_method')); // Mengaktifkan manipulasi metode HTTP PUT/D
 // Menyediakan akses publik statis ke folder uploads gambar motor
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Swagger API Documentation (Tampilan dokumentasi interaktif endpoint)
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-
 // Registrasi rute API
 app.use('/api/auth', authRoutes);
 app.use('/api/motorcycles', motorcycleRoutes);
@@ -48,7 +42,7 @@ app.use('/api/users', userRoutes);
 app.get('/', (req, res) => {
   res.json({
     status: 200,
-    message: 'Welcome to MotoCare API. Dokumentasi tersedia di /api-docs'
+    message: 'Welcome to MotoCare API.'
   });
 });
 
