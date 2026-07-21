@@ -1,7 +1,8 @@
 const Validator = require("fastest-validator")
 const v = new Validator()
-const { Booking, BookingService, Schedule, Motorcycle, Service, User, ServiceRecord, sequelize } = require('../models')
+const { Booking, BookingService, Schedule, Motorcycle, Service, User, ServiceRecord, Review, sequelize } = require('../models')
 const { response } = require('../helper/response.formatter')
+const { sendBookingNotification } = require('../helper/notification.helper')
 const { Op } = require('sequelize')
 
 module.exports = {
@@ -32,6 +33,10 @@ module.exports = {
                 {
                     model: ServiceRecord,
                     as: 'serviceRecord'
+                },
+                {
+                    model: Review,
+                    as: 'review'
                 }
             ]
         })
@@ -136,6 +141,8 @@ module.exports = {
                 await t.commit()
 
                 const result = await module.exports._getBookingDetails(booking.id, req.user.id, req.user.role)
+                // Trigger notifikasi WhatsApp & Email secara asinkron
+                sendBookingNotification(result, 'pending').catch(err => console.error(err))
                 return res.status(201).json(response(201, "Created", result))
             } catch (transactionError) {
                 await t.rollback()
@@ -189,6 +196,10 @@ module.exports = {
                 {
                     model: ServiceRecord,
                     as: 'serviceRecord'
+                },
+                {
+                    model: Review,
+                    as: 'review'
                 }
             ]
 
@@ -328,6 +339,8 @@ module.exports = {
             }
 
             const result = await module.exports._getBookingDetails(booking.id, req.user.id, req.user.role)
+            // Trigger notifikasi WhatsApp & Email secara asinkron
+            sendBookingNotification(result, newStatus).catch(err => console.error(err))
             return res.status(200).json(response(200, "success", result))
         } catch (error) {
             return res.status(500).json(response(500, "Server Error", error.message))

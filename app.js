@@ -15,6 +15,7 @@ const serviceRoutes = require('./routes/service.routes')
 const scheduleRoutes = require('./routes/schedule.routes')
 const bookingRoutes = require('./routes/booking.routes')
 const userRoutes = require('./routes/user.routes')
+const reviewRoutes = require('./routes/review.routes')
 
 // cek koneksi model - migration - proyek sequelize
 db.sequelize.authenticate()
@@ -37,6 +38,7 @@ app.use('/api/services', serviceRoutes)
 app.use('/api/schedules', scheduleRoutes)
 app.use('/api/bookings', bookingRoutes)
 app.use('/api/users', userRoutes)
+app.use('/api/reviews', reviewRoutes)
 
 // Rute beranda sambutan API
 app.get('/', (req, res) => {

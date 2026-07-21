@@ -15,6 +15,7 @@ module.exports = (sequelize, DataTypes) => {
       })
       Booking.hasMany(models.BookingService, { foreignKey: 'booking_id', as: 'bookingServices' })
       Booking.hasOne(models.ServiceRecord, { foreignKey: 'booking_id', as: 'serviceRecord' })
+      Booking.hasOne(models.Review, { foreignKey: 'booking_id', as: 'review' })
     }
   }
 
